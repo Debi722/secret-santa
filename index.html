@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Team Secret Santa</title>
+<style>
+:root{color-scheme:dark;--pine:#102c24;--panel:#1d4034;--gold:#f6cf80;--red:#bd3340}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#315b46 0%,#173b2e 42%,#0b211c 100%);color:#fff8e8;font:16px system-ui,sans-serif;overflow-x:hidden}
+main{position:relative;z-index:1;max-width:760px;margin:auto;padding:28px 22px 42px}
+h1{text-align:center;font-size:clamp(2.25rem,7vw,3.2rem);letter-spacing:-1.5px;margin:4px 0 8px;text-shadow:0 4px 24px #0008}
+h2{color:var(--gold);margin-top:0}
+.hero{text-align:center;padding:28px 0 24px;position:relative}
+.hero .icons{font-size:48px;filter:drop-shadow(0 5px 8px #0005);animation:gentleBob 3s ease-in-out infinite}
+.hero p{margin:8px 0 15px}
+section{background:linear-gradient(145deg,rgba(34,77,59,.94),rgba(21,54,42,.96));border:1px solid rgba(194,224,199,.22);border-radius:20px;padding:22px;margin:17px 0;box-shadow:0 16px 45px #0003,inset 0 1px #ffffff0b;backdrop-filter:blur(8px)}
+input,textarea{width:100%;padding:13px;margin:7px 0 14px;border:1px solid #799083;border-radius:11px;font:inherit;background:#fffdf3;color:#16372b;transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px #f6cf8033}
+button{background:var(--red);color:white;border:0;border-radius:11px;padding:12px 18px;font:650 15px system-ui;cursor:pointer;margin:4px 0;box-shadow:0 5px 14px #0002;transition:transform .18s,filter .18s}
+button:hover{filter:brightness(1.1);transform:translateY(-1px)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.gold{background:linear-gradient(135deg,#ffe19a,#eab957);color:#39270e}
+.secondary{background:#365849}
+label{display:block;font-weight:600}
+small,.muted{color:#c7d9cc;font-size:13px}
+a{color:var(--gold)}
+.person{padding:12px 0;border-bottom:1px solid #527063;overflow-wrap:anywhere}
+.center{text-align:center}
+.err{color:#ffb9b9;white-space:pre-wrap}
+.ok{color:#b9f2c9}
+.wish{padding:16px;background:rgba(41,79,64,.85);border:1px solid #ffffff12;border-radius:14px;margin:12px 0}
+#recipientWishlist{white-space:pre-wrap;overflow-wrap:anywhere}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1;min-width:0}
+[hidden]{display:none!important}
+.link{overflow-wrap:anywhere;font-size:13px;color:var(--gold)}
+.tag{display:inline-block;border-radius:20px;padding:6px 14px;background:#345547;color:var(--gold);font-size:12px;border:1px solid #f6cf8033}
+#snow-layer{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden;opacity:.8}
+.snow{position:absolute;inset:-100% 0 0;background-image:radial-gradient(2px 2px at 20px 30px,#fff 98%,transparent),radial-gradient(2px 2px at 80px 120px,#fff 98%,transparent),radial-gradient(3px 3px at 150px 70px,#fff 98%,transparent),radial-gradient(2px 2px at 220px 180px,#fff 98%,transparent),radial-gradient(2px 2px at 290px 40px,#fff 98%,transparent);background-size:320px 240px;animation:snowFall 16s linear infinite}
+.snow.slow{opacity:.45;background-size:420px 310px;animation-duration:25s;transform:scale(1.2)}
+#santa-track{position:fixed;z-index:5;top:10px;left:0;width:100%;height:54px;overflow:hidden;pointer-events:none}
+#moving-santa{position:absolute;left:-190px;top:0;white-space:nowrap;font-size:35px;filter:drop-shadow(0 4px 5px #0006);animation:santaRide 17s linear infinite}
+#moving-santa span{font-size:23px;vertical-align:middle}
+@keyframes snowFall{from{background-position:0 0}to{background-position:0 720px}}
+@keyframes santaRide{from{transform:translateX(0)}to{transform:translateX(calc(100vw + 390px))}}
+@keyframes gentleBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@media(max-width:520px){main{padding:22px 14px 34px}section{padding:17px}.hero{padding-top:38px}.row{gap:7px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body>
+<div id="snow-layer" aria-hidden="true"><div class="snow"></div><div class="snow slow"></div></div>
+<div id="santa-track" aria-hidden="true"><div id="moving-santa">🎅 <span>🛷</span> 🦌 🦌 ✨</div></div>
+<main>
+<div class="hero"><div class="icons">🎄 ✨ 🎁</div><h1>Secret Santa</h1><p class="muted">A little surprise makes the season brighter.</p><span class="tag">❄️ Team gift exchange ❄️</span></div>
+<section id="setup"><h2>🎄 Organizer setup</h2><p class="muted">Connect this app to your Supabase project. The URL and anon key are public app configuration; never use a service-role key here.</p>
+<label>Supabase Project URL<input id="supabaseUrl" type="url" placeholder="https://your-project.supabase.co"></label>
+<label>Supabase anon / publishable key<textarea id="supabaseKey" rows="2" placeholder="Paste your anon or publishable key"></textarea></label>
+<label>Event name<input id="eventName" value="Team Secret Santa"></label>
+<div class="row"><div><label>Gift budget (₹)<input id="budget" type="number" min="0" value="500"></label></div><div><label>Exchange date<input id="date" type="date"></label></div></div>
+<label>Participant names (one per line)<textarea id="names" rows="6" placeholder="Aarav&#10;Diya&#10;Kabir&#10;Meera"></textarea></label>
+<label>Published GitHub Pages URL<input id="baseUrl" type="url" placeholder="https://username.github.io/secret-santa/"></label>
+<button class="gold" id="create">🎲 Create event & generate private links</button><p id="setupMessage" class="err"></p>
+</section>
+<section id="linksSection" hidden><h2>🔗 Participant links</h2><p>Send each person only their own link. Each link lets that participant add their wishlist and privately see their assigned recipient.</p><div id="links"></div><button class="secondary" id="copyAll">Copy all links</button></section>
+<section id="participant" hidden><h2>🎁 Your Secret Santa page</h2><p id="hello"></p><div class="wish"><label for="myWishlist">Your wishlist</label><p class="muted">Add gift ideas, sizes, colours, preferred stores or product links. Only your assigned Secret Santa can view this list.</p><textarea id="myWishlist" rows="6" maxlength="2000" placeholder="Example:&#10;1. Coffee mug&#10;2. Book by ...&#10;3. Size M hoodie, preferably black"></textarea><button class="gold" id="saveWishlist">Save my wishlist</button><p id="saveMessage" class="muted"></p></div>
+<div class="wish"><h2>🤫 Your assignment</h2><p class="muted">Reveal when you're somewhere private.</p><button class="gold" id="reveal">Reveal my recipient</button><div id="assignment" hidden><p>You are Secret Santa for:</p><h2 id="recipientName"></h2><p id="eventDetails" class="muted"></p><h2>🎁 Their wishlist</h2><p id="recipientWishlist">No wishlist added yet.</p><button class="secondary" id="hide">Hide assignment</button></div></div>
+</section>
+<p class="muted center">Keep your personal link private. Anyone who has it can access that participant's wishlist and assignment.</p>
+</main>
+<script>
+// Add your Supabase project URL and anon/publishable key here before publishing.
+// You can also enter them in the organizer form. Never paste a service_role key.
+const SUPABASE_URL = '';
+const SUPABASE_ANON_KEY = '';
+const $=id=>document.getElementById(id);let client=null,token=null,participantDetails=null,lastLinks=[];
+function config(){const q=new URLSearchParams(location.search);const url=($('supabaseUrl').value||q.get('sburl')||SUPABASE_URL).trim();const key=($('supabaseKey').value||q.get('sbkey')||SUPABASE_ANON_KEY).trim();if(!url||!key)throw Error('Add your Supabase Project URL and anon/publishable key.');if(!/^https:\/\//.test(url))throw Error('Supabase URL must start with https://');return window.supabase.createClient(url,key)}
+function randomToken(){const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')}
+function getBase(){const u=new URL($('baseUrl').value.trim());if(u.protocol!=='https:')throw Error('Enter your published GitHub Pages HTTPS URL.');const url=($('supabaseUrl').value||SUPABASE_URL).trim();const key=($('supabaseKey').value||SUPABASE_ANON_KEY).trim();if(!url||!key)throw Error('Add your Supabase Project URL and anon/publishable key.');u.searchParams.set('sburl',url);u.searchParams.set('sbkey',key);u.hash='';return u.href}
+function namesList(){const a=$('names').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(a.length<2)throw Error('Enter at least two participants.');if(a.length>200)throw Error('Maximum 200 participants.');if(new Set(a.map(x=>x.toLowerCase())).size!==a.length)throw Error('Participant names must be unique.');return a}
+function showError(el,msg){el.textContent=msg}
+$('create').onclick=async()=>{const b=$('create');b.disabled=true;showError($('setupMessage'),'Connecting and creating your event…');try{client=config();const names=namesList();const participants=names.map(name=>({name,token:randomToken()}));const {data,error}=await client.rpc('create_santa_event',{p_event_name:$('eventName').value.trim()||'Team Secret Santa',p_budget:$('budget').value||'',p_exchange_date:$('date').value||null,p_base_url:getBase(),p_participants:participants});if(error)throw error;lastLinks=data.links||[];if(lastLinks.length!==names.length)throw Error('The event was created but participant links were not returned. Check the SQL setup.');$('links').replaceChildren();lastLinks.forEach(item=>{const d=document.createElement('div');d.className='person';const name=document.createElement('strong');name.textContent=item.name;const link=document.createElement('div');link.className='link';link.textContent=item.url;const copy=document.createElement('button');copy.textContent='Copy private link';copy.onclick=()=>copyText(item.url,copy);d.append(name,document.createElement('br'),link,document.createElement('br'),copy);$('links').append(d)});$('linksSection').hidden=false;showError($('setupMessage'),'Event created successfully! Share each link privately.');$('setupMessage').className='ok';$('linksSection').scrollIntoView({behavior:'smooth'});}catch(e){showError($('setupMessage'),e.message||'Could not create the event.');$('setupMessage').className='err'}finally{b.disabled=false}};
+async function copyText(text,button){try{await navigator.clipboard.writeText(text);const old=button.textContent;button.textContent='Copied!';setTimeout(()=>button.textContent=old,1800)}catch(e){prompt('Copy this link:',text)}}
+$('copyAll').onclick=()=>copyText(lastLinks.map(x=>x.name+' — '+x.url).join('\n'),$('copyAll'));
+async function openParticipant(){token=location.hash.startsWith('#participant=')?location.hash.slice('#participant='.length):null;if(!token)return;$('setup').hidden=true;$('linksSection').hidden=true;$('participant').hidden=false;try{client=config();await refreshDetails();}catch(e){$('hello').textContent='Could not load your participant page: '+(e.message||e);}}
+async function refreshDetails(){const {data,error}=await client.rpc('get_my_santa_details',{p_token:token});if(error)throw error;participantDetails=data;$('hello').textContent='Hello, '+data.name+'! Add your wishlist below. Event: '+data.event_name;$('myWishlist').value=data.wishlist||'';$('eventDetails').textContent='Event: '+data.event_name+' · Budget: ₹'+(data.budget||'Not specified')+(data.exchange_date?' · Exchange date: '+data.exchange_date:'')}
+$('saveWishlist').onclick=async()=>{const b=$('saveWishlist');b.disabled=true;$('saveMessage').textContent='Saving…';try{const {error}=await client.rpc('save_my_santa_wishlist',{p_token:token,p_wishlist:$('myWishlist').value});if(error)throw error;$('saveMessage').textContent='✓ Your wishlist has been saved. Your Secret Santa can view it.';}catch(e){$('saveMessage').textContent=e.message||'Could not save wishlist.'}finally{b.disabled=false}};
+$('reveal').onclick=async()=>{const b=$('reveal');b.disabled=true;try{await refreshDetails();$('recipientName').textContent=participantDetails.recipient_name;$('recipientWishlist').textContent=participantDetails.recipient_wishlist||'They have not added a wishlist yet.';$('assignment').hidden=false;b.hidden=true;}catch(e){$('saveMessage').textContent=e.message||'Could not load assignment.'}finally{b.disabled=false}};
+$('hide').onclick=()=>{$('assignment').hidden=true;$('reveal').hidden=false;$('recipientName').textContent='';$('recipientWishlist').textContent=''};
+(async()=>{const q=new URLSearchParams(location.search);if(q.get('sburl'))$('supabaseUrl').value=q.get('sburl');if(q.get('sbkey'))$('supabaseKey').value=q.get('sbkey');if(location.hash.startsWith('#participant=')){await openParticipant();}else{if(SUPABASE_URL)$('supabaseUrl').value=SUPABASE_URL;if(SUPABASE_ANON_KEY)$('supabaseKey').value=SUPABASE_ANON_KEY;if(location.protocol==='https:')$('baseUrl').value=location.origin+location.pathname;}})();
+</script></body></html>
